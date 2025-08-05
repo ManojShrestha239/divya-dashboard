@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+        Create Product
+    </title>
+</head>
+
+<body
+    x-data="{ page: 'productcreate', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)));"
+    :class="{'dark bg-gray-900': darkMode === true}">
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- ===== Sidebar Start ===== -->
+        <include src="./partials/sidebar.html"></include>
+        <!-- ===== Sidebar End ===== -->
+
+        <!-- ===== Content Area Start ===== -->
+        <div class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto">
+            <!-- Small Device Overlay Start -->
+            <include src="./partials/overlay.html" />
+            <!-- Small Device Overlay End -->
+
+            <!-- ===== Header Start ===== -->
+            <include src="./partials/header.html" />
+            <!-- ===== Header End ===== -->
+
+            <!-- ===== Main Content Start ===== -->
+            <main>
+                <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+                    <!-- Breadcrumb Start -->
+                    <div x-data="{ pageName: `Create Product` }">
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName">
+                                Create Product</h2>
+
+                            <nav>
+                                <ol class="flex items-center gap-1.5">
+                                    <li>
+                                        <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                                            href="index.html">
+                                            Home
+                                            <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
+                                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                                </path>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                                            href="product-list.html">
+                                            Products
+                                            <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
+                                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                                </path>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                    <li class="text-sm text-gray-800 dark:text-white/90" x-text="pageName">Create Product</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                    <!-- Breadcrumb End -->
+
+                    <!-- ====== Product Create Form Section Start -->
+                    <div class="mt-8" x-data="{
+                        // Form fields
+                        selectedProduct: '',
+                        productName: '',
+                        description: '',
+                        sku: '',
+                        variants: [
+                            { name: '', price: '' }
+                        ],
+                        selectedCategory: '',
+                        newCategory: '',
+                        status: 'Enable',
+                        productImage: null,
+                        
+                        // Options
+                        availableProducts: [
+                            'iPhone 15 Pro',
+                            'Samsung 4K TV',
+                            'Nike Air Max',
+                            'Programming Guide',
+                            'Football',
+                            'Laptop Dell XPS',
+                            'Wireless Headphones',
+                            'Gaming Chair'
+                        ],
+                        categories: [
+                            'Electronics',
+                            'Sports & Fitness',
+                            'Books',
+                            'Furniture',
+                            'Fashion',
+                            'Home & Garden'
+                        ],
+                        
+                        // Methods
+                        addVariant() {
+                            this.variants.push({ name: '', price: '' });
+                        },
+                        
+                        removeVariant(index) {
+                            if (this.variants.length > 1) {
+                                this.variants.splice(index, 1);
+                            }
+                        },
+                        
+                        addNewCategory() {
+                            if (this.newCategory.trim() && !this.categories.includes(this.newCategory)) {
+                                this.categories.push(this.newCategory);
+                                this.selectedCategory = this.newCategory;
+                                this.newCategory = '';
+                            }
+                        },
+                        
+                        handleImageUpload(event) {
+                            const file = event.target.files[0];
+                            if (file) {
+                                this.productImage = file.name;
+                            }
+                        },
+                        
+                        submitForm() {
+                            // Validate form
+                            if (!this.productName && !this.selectedProduct) {
+                                alert('Please select a product or enter a product name');
+                                return;
+                            }
+                            
+                            if (!this.description) {
+                                alert('Please enter product description');
+                                return;
+                            }
+                            
+                            if (!this.sku) {
+                                alert('Please enter product SKU');
+                                return;
+                            }
+                            
+                            // Validate variants
+                            const validVariants = this.variants.filter(variant => variant.name && variant.price);
+                            if (validVariants.length === 0) {
+                                alert('Please add at least one variant with name and price');
+                                return;
+                            }
+                            
+                            if (!this.selectedCategory) {
+                                alert('Please select a category');
+                                return;
+                            }
+                            
+                            // In real app, this would send data to server
+                            const productData = {
+                                name: this.selectedProduct || this.productName,
+                                description: this.description,
+                                sku: this.sku,
+                                variants: validVariants,
+                                category: this.selectedCategory,
+                                status: this.status,
+                                image: this.productImage
+                            };
+                            
+                            console.log('Product Data:', productData);
+                            alert('Product created successfully!');
+                            window.location.href = 'product-list.html';
+                        }
+                    }">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Left Column - Main Form -->
+                            <div class="lg:col-span-2 space-y-6">
+                                <!-- Product Information -->
+                                <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Product Information</h3>
+                                    </div>
+                                    <div class="p-6 space-y-6">
+                                        <!-- Product Name Selection -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Product Name <span class="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                x-model="selectedProduct"
+                                                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                            >
+                                                <option value="">Select product</option>
+                                                <template x-for="product in availableProducts" :key="product">
+                                                    <option :value="product" x-text="product"></option>
+                                                </template>
+                                            </select>
+                                            
+                                            <div class="flex items-center my-3">
+                                                <div class="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
+                                                <span class="px-3 text-sm text-gray-500 dark:text-gray-400">OR</span>
+                                                <div class="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
+                                            </div>
+                                            
+                                            <input
+                                                type="text"
+                                                x-model="productName"
+                                                placeholder="Product Name"
+                                                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <!-- Description -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Description <span class="text-red-500">*</span>
+                                            </label>
+                                            <textarea
+                                                x-model="description"
+                                                rows="4"
+                                                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                                placeholder="Enter product description..."
+                                            ></textarea>
+                                        </div>
+
+                                        <!-- SKU -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                SKU <span class="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                x-model="sku"
+                                                placeholder="Enter product SKU (e.g., PROD-001)"
+                                                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <!-- Product Variants -->
+                                        <div>
+                                            <div class="flex items-center justify-between mb-4">
+                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                    Product Variants <span class="text-red-500">*</span>
+                                                </label>
+                                                <button 
+                                                    type="button"
+                                                    @click="addVariant()"
+                                                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded transition-colors"
+                                                >
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                    </svg>
+                                                    Add
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="space-y-2">
+                                                <template x-for="(variant, index) in variants" :key="index">
+                                                    <div class="flex items-center gap-2 p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700">
+                                                        <div class="flex-1">
+                                                            <input 
+                                                                type="text"
+                                                                x-model="variant.name"
+                                                                placeholder="Variant name (e.g., 5 KG)"
+                                                                class="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                                                            />
+                                                        </div>
+                                                        <div class="w-20">
+                                                            <input 
+                                                                type="number"
+                                                                x-model="variant.price"
+                                                                placeholder="Price"
+                                                                step="0.01"
+                                                                class="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                                                            />
+                                                        </div>
+                                                        <button 
+                                                            type="button"
+                                                            @click="removeVariant(index)"
+                                                            :disabled="variants.length <= 1"
+                                                            class="w-6 h-6 flex items-center justify-center text-white bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-full transition-colors"
+                                                            title="Remove Variant"
+                                                        >
+                                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column - Sidebar -->
+                            <div class="space-y-6">
+                                <!-- Publish Product -->
+                                <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                                    <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/20">
+                                        <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">Publish Product</h3>
+                                    </div>
+                                    <div class="p-4 space-y-4">
+                                        <!-- Status -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status:</label>
+                                            <div class="space-y-2">
+                                                <label class="flex items-center">
+                                                    <input type="radio" x-model="status" value="Enable" class="text-blue-600 focus:ring-blue-500" />
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Enable</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="radio" x-model="status" value="Disable" class="text-blue-600 focus:ring-blue-500" />
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Disable</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Publish Button -->
+                                        <button
+                                            @click="submitForm()"
+                                            class="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                                        >
+                                            Publish
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Product Image -->
+                                <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                                    <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/20">
+                                        <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">Product image</h3>
+                                    </div>
+                                    <div class="p-4">
+                                        <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+                                            <input 
+                                                type="file" 
+                                                @change="handleImageUpload($event)"
+                                                accept="image/*"
+                                                class="hidden" 
+                                                id="productImage"
+                                            />
+                                            <label for="productImage" class="cursor-pointer">
+                                                <div class="space-y-2">
+                                                    <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                                                        <span class="font-medium text-blue-600 hover:text-blue-500">Choose file</span>
+                                                        <span> or drag and drop</span>
+                                                    </div>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">PNG, JPG, GIF up to 10MB</p>
+                                                </div>
+                                            </label>
+                                            <div x-show="productImage" class="mt-2">
+                                                <p class="text-sm text-green-600" x-text="'Selected: ' + productImage"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Category -->
+                                <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                                    <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/20">
+                                        <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">Category</h3>
+                                    </div>
+                                    <div class="p-4 space-y-3">
+                                        <select
+                                            x-model="selectedCategory"
+                                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                        >
+                                            <option value="">Select Category</option>
+                                            <template x-for="category in categories" :key="category">
+                                                <option :value="category" x-text="category"></option>
+                                            </template>
+                                        </select>
+                                        
+                                        <div class="text-center">
+                                            <button 
+                                                @click="newCategory = ''; $refs.categoryInput.focus()"
+                                                x-show="!newCategory"
+                                                class="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                                            >
+                                                + Add new Category
+                                            </button>
+                                            
+                                            <div x-show="newCategory !== undefined" class="space-y-2">
+                                                <input
+                                                    type="text"
+                                                    x-model="newCategory"
+                                                    x-ref="categoryInput"
+                                                    placeholder="Category name"
+                                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                                />
+                                                <div class="flex gap-2">
+                                                    <button 
+                                                        @click="addNewCategory()"
+                                                        class="flex-1 px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+                                                    >
+                                                        Add
+                                                    </button>
+                                                    <button 
+                                                        @click="newCategory = undefined"
+                                                        class="flex-1 px-3 py-1 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm rounded hover:bg-gray-400 dark:hover:bg-gray-500"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bulk Product Import -->
+                                <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                                    <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/20">
+                                        <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">Bulk Product Import</h3>
+                                    </div>
+                                    <div class="p-4 space-y-3">
+                                        <input 
+                                            type="file" 
+                                            accept=".csv,.xlsx,.xls"
+                                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                        />
+                                        <button class="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                                            Upload
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ====== Product Create Form Section End -->
+                </div>
+            </main>
+            <!-- ===== Main Content End ===== -->
+        </div>
+        <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <script src="js/index.js"></script>
+</body>
+
+</html>

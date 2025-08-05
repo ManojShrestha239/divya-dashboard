@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Details | Divya Retailer Admin</title>
+  <link rel="shortcut icon" href="./images/favicon.ico" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body
+  x-data="{ page: 'orderdetail', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+  x-init="
+       darkMode = JSON.parse(localStorage.getItem('darkMode'));
+       $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+  :class="{'dark bg-gray-900': darkMode === true}">
+  
+  <!-- ===== Preloader Start ===== -->
+  <include src="./partials/preloader.html"></include>
+  <!-- ===== Preloader End ===== -->
+
+  <!-- ===== Page Wrapper Start ===== -->
+  <div class="flex h-screen overflow-hidden">
+    <!-- ===== Sidebar Start ===== -->
+    <include src="./partials/sidebar.html"></include>
+    <!-- ===== Sidebar End ===== -->
+
+    <!-- ===== Content Area Start ===== -->
+    <div class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto">
+      <!-- Small Device Overlay Start -->
+      <include src="./partials/overlay.html" />
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Header Start ===== -->
+      <include src="./partials/header.html" />
+      <!-- ===== Header End ===== -->
+
+      <!-- ===== Main Content Start ===== -->
+      <main x-data="orderDetailData()">
+        <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+          <!-- Breadcrumb Start -->
+          <div x-data="{ pageName: `Order Details` }">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName">Order Details</h2>  
+              <a href="order-list.html" 
+                 class="inline-flex items-center justify-center rounded-md bg-primary py-2 px-4 text-center font-medium text-white hover:bg-opacity-90">
+                Back to Orders
+              </a>
+            </div>
+          </div>
+          <!-- Breadcrumb End -->
+
+          <div class="grid grid-cols-1 gap-8">
+            <!-- Order Information -->
+            <div class="rounded-xl border border-gray-300 bg-white p-6 shadow-default dark:border-gray-800 dark:bg-black">
+              <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-black dark:text-white">Order Information</h3>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm text-gray-500 dark:text-gray-400">Status:</span>
+                  <div class="relative">
+                    <button 
+                      @click="showStatusModal = !showStatusModal"
+                      class="flex items-center justify-between px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:opacity-80 transition-colors min-w-[100px]"
+                      :class="{
+                        'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900 dark:text-yellow-300 dark:border-yellow-700': order.orderStatus === 'Pending',
+                        'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900 dark:text-blue-300 dark:border-blue-700': order.orderStatus === 'Dispatch',
+                        'bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-300 dark:border-green-700': order.orderStatus === 'Delivered',
+                        'bg-red-100 text-red-800 border-red-300 dark:bg-red-900 dark:text-red-300 dark:border-red-700': order.orderStatus === 'Cancelled'
+                      }">
+                      <span x-text="order.orderStatus"></span>
+                      <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                      </svg>
+                    </button>
+                    
+                    <!-- Inventory-style Status Dropdown -->
+                    <div x-show="showStatusModal" 
+                         @click.away="showStatusModal = false"
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         class="absolute z-50 mt-1 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg p-3 right-0"
+                         style="display: none;"
+                         x-cloak>
+                      <div class="space-y-3">
+                        <div>
+                          <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Status:</label>
+                          <select x-model="statusChangeData.newStatus" 
+                                  class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+                            <option value="">Select Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Dispatch">Dispatch</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Remark:</label>
+                          <input type="text" 
+                                 x-model="statusChangeData.remarks" 
+                                 placeholder="ok"
+                                 class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white" />
+                        </div>
+                        <button 
+                          @click="saveStatusChange()"
+                          :disabled="!statusChangeData.newStatus"
+                          class="w-full px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                          Update
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Order ID</label>
+                  <p class="text-black dark:text-white font-medium" x-text="order.id"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Order Date</label>
+                  <p class="text-black dark:text-white" x-text="order.date"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Total Amount</label>
+                  <p class="text-black dark:text-white font-medium" x-text="'₹' + order.totalAmount"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Payment Status</label>
+                  <span class="inline-flex rounded-full py-1 px-3 text-xs font-medium"
+                    :class="{
+                      'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': order.paymentStatus === 'Verified',
+                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': order.paymentStatus === 'Pending',
+                      'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': order.paymentStatus === 'Failed'
+                    }"
+                    x-text="order.paymentStatus">
+                  </span>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Delivery Status</label>
+                  <span class="inline-flex rounded-full py-1 px-3 text-xs font-medium"
+                    :class="{
+                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': order.deliveryStatus === 'Pending',
+                      'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300': order.deliveryStatus === 'In Transit',
+                      'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': order.deliveryStatus === 'Delivered',
+                      'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': order.deliveryStatus === 'Cancelled'
+                    }"
+                    x-text="order.deliveryStatus">
+                  </span>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Voucher Image</label>
+                  <button 
+                    @click="viewVoucher(order.voucherImage)"
+                    class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary bg-opacity-10 text-primary hover:bg-opacity-20">
+                    <svg class="fill-current" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 3C1.44772 3 1 3.44772 1 4V12C1 12.5523 1.44772 13 2 13H14C14.5523 13 15 12.5523 15 12V4C15 3.44772 14.5523 3 14 3H2ZM3 5H13V11H3V5ZM5 7C4.44772 7 4 7.44772 4 8C4 8.55228 4.44772 9 5 9C5.55228 9 6 8.55228 6 8C6 7.44772 5.55228 7 5 7ZM11 8.5L9 10.5L7.5 9L6 10.5H12L11 8.5Z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Retailer Information -->
+            <div class="rounded-xl border border-gray-300 bg-white p-6 shadow-default dark:border-gray-800 dark:bg-black">
+              <h3 class="text-xl font-semibold text-black dark:text-white mb-6">Retailer Information</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Retailer Name</label>
+                  <p class="text-black dark:text-white" x-text="order.retailer.name"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contact Number</label>
+                  <p class="text-black dark:text-white" x-text="order.retailer.phone"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                  <p class="text-black dark:text-white" x-text="order.retailer.email"></p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Address</label>
+                  <p class="text-black dark:text-white" x-text="order.retailer.address"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+              <div class="p-4 border-b border-gray-200 dark:border-gray-800">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Order Items</h3>
+              </div>
+              
+              <div class="max-w-full overflow-x-auto overflow-visible">
+                <table class="min-w-full">
+                  <thead>
+                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                      <th class="px-5 py-3 sm:px-6 text-left">
+                        <div class="flex items-center">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Product
+                          </p>
+                        </div>
+                      </th>
+                      <th class="px-5 py-3 sm:px-6 text-left">
+                        <div class="flex items-center">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            SKU
+                          </p>
+                        </div>
+                      </th>
+                      <th class="px-5 py-3 sm:px-6 text-left">
+                        <div class="flex items-center">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Quantity
+                          </p>
+                        </div>
+                      </th>
+                      <th class="px-5 py-3 sm:px-6 text-left">
+                        <div class="flex items-center">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Price
+                          </p>
+                        </div>
+                      </th>
+                      <th class="px-5 py-3 sm:px-6 text-left">
+                        <div class="flex items-center">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Total
+                          </p>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                    <template x-for="item in order.items" :key="item.id">
+                      <tr>
+                        <td class="px-5 py-4 sm:px-6">
+                          <div class="flex items-center">
+                            <img :src="item.image" :alt="item.name" class="h-10 w-10 rounded-lg object-cover mr-3">
+                            <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90" x-text="item.name"></span>
+                          </div>
+                        </td>
+                        <td class="px-5 py-4 sm:px-6">
+                          <div class="flex items-center">
+                            <p class="text-gray-500 text-theme-sm dark:text-gray-400 font-mono" x-text="item.sku"></p>
+                          </div>
+                        </td>
+                        <td class="px-5 py-4 sm:px-6">
+                          <div class="flex items-center">
+                            <p class="text-gray-500 text-theme-sm dark:text-gray-400" x-text="item.quantity"></p>
+                          </div>
+                        </td>
+                        <td class="px-5 py-4 sm:px-6">
+                          <div class="flex items-center">
+                            <p class="text-gray-500 text-theme-sm dark:text-gray-400" x-text="'₹' + item.price"></p>
+                          </div>
+                        </td>
+                        <td class="px-5 py-4 sm:px-6">
+                          <div class="flex items-center">
+                            <p class="font-medium text-gray-800 text-theme-sm dark:text-white/90" x-text="'₹' + (item.quantity * item.price)"></p>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                  <tfoot>
+                    <tr class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                      <td colspan="4" class="px-5 py-4 sm:px-6 text-right">
+                        <span class="font-semibold text-gray-800 dark:text-white/90">Grand Total:</span>
+                      </td>
+                      <td class="px-5 py-4 sm:px-6">
+                        <div class="flex items-center">
+                          <span class="font-bold text-lg text-gray-800 dark:text-white/90">₹<span x-text="order.totalAmount"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voucher Image Modal -->
+        <div x-show="showVoucherModal" 
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-99999 flex items-center justify-center bg-black bg-opacity-50" 
+             style="display: none;">
+          <div class="relative bg-white dark:bg-black rounded-lg shadow-lg w-full max-w-2xl mx-4"
+               x-transition:enter="ease-out duration-300"
+               x-transition:enter-start="opacity-0 transform scale-95"
+               x-transition:enter-end="opacity-100 transform scale-100"
+               x-transition:leave="ease-in duration-200"
+               x-transition:leave-start="opacity-100 transform scale-100"
+               x-transition:leave-end="opacity-0 transform scale-95">
+            <div class="p-6">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium text-black dark:text-white">Voucher Image</h3>
+                <button @click="showVoucherModal = false" 
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="text-center">
+                <img :src="currentVoucherImage" 
+                     alt="Voucher Image" 
+                     class="max-w-full h-auto rounded-lg mx-auto mb-4">
+                <button @click="downloadVoucher()" 
+                        class="inline-flex items-center gap-2 rounded bg-primary py-2 px-4 text-sm font-medium text-white hover:bg-opacity-90">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  Download
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <!-- ===== Main Content End ===== -->
+    </div>
+    <!-- ===== Content Area End ===== -->
+  </div>
+  <!-- ===== Page Wrapper End ===== -->
+
+  <script>
+    function orderDetailData() {
+      return {
+        showStatusModal: false,
+        showVoucherModal: false,
+        currentVoucherImage: '',
+        statusChangeData: {
+          newStatus: '',
+          remarks: ''
+        },
+        order: {
+          id: 'ORD001',
+          date: '2024-01-15',
+          totalAmount: 15750,
+          paymentStatus: 'Verified',
+          orderStatus: 'Pending',
+          deliveryStatus: 'Pending',
+          voucherImage: './images/product/product-01.png',
+          retailer: {
+            name: 'ABC Retail Store',
+            phone: '+91 98765 43210',
+            email: 'contact@abcretail.com',
+            gst: '27ABCDE1234F1Z5',
+            address: '123 Main Street, Business District, Mumbai, Maharashtra 400001'
+          },
+          items: [
+            {
+              id: 1,
+              name: 'Wireless Bluetooth Headphones',
+              sku: 'WBH001',
+              quantity: 2,
+              price: 2500,
+              image: './images/product/product-01.png'
+            },
+            {
+              id: 2,
+              name: 'Smartphone Case',
+              sku: 'SC001',
+              quantity: 5,
+              price: 500,
+              image: './images/product/product-02.png'
+            },
+            {
+              id: 3,
+              name: 'USB Charging Cable',
+              sku: 'UCC001',
+              quantity: 10,
+              price: 250,
+              image: './images/product/product-03.png'
+            },
+            {
+              id: 4,
+              name: 'Power Bank 10000mAh',
+              sku: 'PB001',
+              quantity: 3,
+              price: 1500,
+              image: './images/product/product-04.png'
+            }
+          ]
+        },
+
+        init() {
+          // Get order ID from URL parameters if available
+          const urlParams = new URLSearchParams(window.location.search);
+          const orderId = urlParams.get('id');
+          if (orderId) {
+            // In a real application, you would fetch the order details from an API
+            console.log('Loading order:', orderId);
+          }
+        },
+
+        saveStatusChange() {
+          // Validate inputs
+          if (!this.statusChangeData.newStatus) {
+            alert('Please select a status');
+            return;
+          }
+
+          // Update the order status
+          this.order.orderStatus = this.statusChangeData.newStatus;
+          
+          // Update delivery status based on order status
+          if (this.statusChangeData.newStatus === 'Delivered') {
+            this.order.deliveryStatus = 'Delivered';
+          } else if (this.statusChangeData.newStatus === 'Dispatch') {
+            this.order.deliveryStatus = 'In Transit';
+          } else if (this.statusChangeData.newStatus === 'Cancelled') {
+            this.order.deliveryStatus = 'Cancelled';
+          } else if (this.statusChangeData.newStatus === 'Pending') {
+            this.order.deliveryStatus = 'Pending';
+          }
+
+          // Store the remark (you can save this to your backend)
+          console.log(`Order ${this.order.id} status changed to ${this.statusChangeData.newStatus} with remark: ${this.statusChangeData.remarks}`);
+          
+          // Close dropdown and reset form
+          this.showStatusModal = false;
+          this.statusChangeData.newStatus = '';
+          this.statusChangeData.remarks = '';
+          
+          // Show success notification
+          alert(`Order status updated to ${this.order.orderStatus}!`);
+        },
+
+        viewVoucher(imagePath) {
+          this.currentVoucherImage = imagePath;
+          this.showVoucherModal = true;
+        },
+
+        downloadVoucher() {
+          try {
+            // First try to fetch the image and convert to blob
+            fetch(this.currentVoucherImage)
+              .then(response => {
+                if (!response.ok) {
+                  throw new Error('Image not found');
+                }
+                return response.blob();
+              })
+              .then(blob => {
+                // Create object URL from blob
+                const url = window.URL.createObjectURL(blob);
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `voucher-${this.order.id}.png`;
+                
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Clean up object URL
+                window.URL.revokeObjectURL(url);
+                
+                alert('Voucher downloaded successfully!');
+              })
+              .catch(error => {
+                console.error('Download failed:', error);
+                // Fallback: open image in new tab
+                window.open(this.currentVoucherImage, '_blank');
+                alert('Download failed. Image opened in new tab instead.');
+              });
+          } catch (error) {
+            console.error('Download failed:', error);
+            // Fallback: open image in new tab
+            window.open(this.currentVoucherImage, '_blank');
+            alert('Download failed. Image opened in new tab instead.');
+          }
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>

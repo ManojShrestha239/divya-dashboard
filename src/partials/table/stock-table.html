@@ -1,0 +1,306 @@
+<div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+  <!-- Search Filter Section -->
+  <div class="p-4 border-b border-gray-200 dark:border-gray-800">
+    <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Stock Management</h3>
+      <div class="relative">
+        <input 
+          type="text" 
+          id="searchInput"
+          placeholder="Search stocks..." 
+          class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+        >
+        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-full overflow-x-auto overflow-visible">
+    <table class="min-w-full" id="stockTable">
+      <!-- table header start -->
+      <thead>
+        <tr class="border-b border-gray-100 dark:border-gray-800">
+          <th class="px-5 py-3 sm:px-6 text-left">
+            <div class="flex items-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                S.N
+              </p>
+            </div>
+          </th>
+          <th class="px-5 py-3 sm:px-6 text-left">
+            <div class="flex items-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Product Name
+              </p>
+            </div>
+          </th>
+          <th class="px-5 py-3 sm:px-6 text-left">
+            <div class="flex items-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Category
+              </p>
+            </div>
+          </th>
+          <th class="px-5 py-3 sm:px-6 text-left">
+            <div class="flex items-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Variant
+              </p>
+            </div>
+          </th>
+          <th class="px-5 py-3 sm:px-6 text-left">
+            <div class="flex items-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Available Qty
+              </p>
+            </div>
+          </th>
+          <th class="px-5 py-3 sm:px-6 text-center">
+            <div class="flex items-center justify-center">
+              <p class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Action
+              </p>
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <!-- table header end -->
+
+      <!-- table body start -->
+      <tbody id="tableBody" class="divide-y divide-gray-100 dark:divide-gray-800">
+        <tr>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90 font-mono">
+                001
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Samsung Galaxy S23
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+                Electronics
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                128GB
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 rounded-full">
+                25 units
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center justify-center">
+              <a 
+                href="stock-detail.html?id=001"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90 font-mono">
+                002
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Nike Air Max
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+                Clothing
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Size 42
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400 rounded-full">
+                5 units
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center justify-center">
+              <a 
+                href="stock-detail.html?id=002"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90 font-mono">
+                003
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Kitchen Mixer
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+                Home & Garden
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                5L
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400 rounded-full">
+                0 units
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center justify-center">
+              <a 
+                href="stock-detail.html?id=003"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90 font-mono">
+                004
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Programming Guide
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+                Books
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                Paperback
+              </p>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center">
+              <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 rounded-full">
+                15 units
+              </span>
+            </div>
+          </td>
+          <td class="px-5 py-4 sm:px-6">
+            <div class="flex items-center justify-center">
+              <a 
+                href="stock-detail.html?id=004"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <!-- table body end -->
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+    <div class="flex items-center justify-between">
+      <div class="text-sm text-gray-700 dark:text-gray-300">
+        Showing <span id="startEntry">1</span> to <span id="endEntry">4</span> of <span id="totalEntries">4</span> entries
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="prevBtn" class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800 disabled:opacity-50" disabled>
+          Previous
+        </button>
+        <button id="nextBtn" class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800 disabled:opacity-50" disabled>
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function viewStock(stockData) {
+    // Dispatch custom event to show modal with stock data
+    window.dispatchEvent(new CustomEvent('stock-view', {
+        detail: stockData
+    }));
+}
+</script>

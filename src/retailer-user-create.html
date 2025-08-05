@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+        Retailer User Create
+    </title>
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 44px !important;
+            border: 1px solid rgb(209 213 219) !important;
+            border-radius: 0.5rem !important;
+            padding: 0.625rem 1rem !important;
+            background-color: transparent !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 28px !important;
+            color: rgb(31 41 55) !important;
+            padding-left: 0 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 42px !important;
+            right: 8px !important;
+        }
+        .dark .select2-container--default .select2-selection--single {
+            background-color: rgb(17 24 39) !important;
+            border-color: rgb(55 65 81) !important;
+        }
+        .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        .select2-dropdown {
+            border-radius: 0.5rem !important;
+            border: 1px solid rgb(209 213 219) !important;
+        }
+        .dark .select2-dropdown {
+            background-color: rgb(17 24 39) !important;
+            border-color: rgb(55 65 81) !important;
+        }
+        .dark .select2-results__option {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        .dark .select2-results__option--highlighted {
+            background-color: rgb(37 99 235) !important;
+        }
+    </style>
+</head>
+
+<body
+    x-data="{ page: 'retailerusercreate', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}">
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- ===== Sidebar Start ===== -->
+        <include src="./partials/sidebar.html"></include>
+        <!-- ===== Sidebar End ===== -->
+
+        <!-- ===== Content Area Start ===== -->
+        <div class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto">
+            <!-- Small Device Overlay Start -->
+            <include src="./partials/overlay.html" />
+            <!-- Small Device Overlay End -->
+
+            <!-- ===== Header Start ===== -->
+            <include src="./partials/header.html" />
+            <!-- ===== Header End ===== -->
+
+            <!-- ===== Main Content Start ===== -->
+            <main>
+                <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+                    <!-- Breadcrumb Start -->
+                    <div x-data="{ pageName: `Retailer User Create` }">
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName">
+                                Retailer User Create</h2>
+
+                            <nav>
+                                <ol class="flex items-center gap-1.5">
+                                    <li>
+                                        <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                                            href="index.html">
+                                            Home
+                                            <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
+                                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                                </path>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                    <li class="text-sm text-gray-800 dark:text-white/90" x-text="pageName">Retailer User
+                                        Create
+                                    </li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                    <!-- Breadcrumb End -->
+
+                    <!-- ====== Form Elements Section Start -->
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-1">
+                        <div class="space-y-6">
+                            <div
+                                class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+                                <div class="px-5 py-4 sm:px-6 sm:py-5">
+                                    <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
+                                        Retailer User Information
+                                    </h3>
+                                </div>
+                                <div class="space-y-6 border-t border-gray-100 p-5 sm:p-6 dark:border-gray-800">
+
+                                    <div class="space-y-5">
+                                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                            <!-- Retailer Name Select -->
+                                            <div>
+                                                <label
+                                                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                                    Retailer Name
+                                                </label>
+                                                <select id="retailer_name" name="retailer_name"
+                                                    class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800">
+                                                    <option value="">Select Retailer</option>
+                                                    <option value="retailer1">ABC Electronics Store</option>
+                                                    <option value="retailer2">XYZ Fashion Boutique</option>
+                                                    <option value="retailer3">Global Tech Solutions</option>
+                                                    <option value="retailer4">Premium Home Appliances</option>
+                                                    <option value="retailer5">Smart Gadgets Hub</option>
+                                                    <option value="retailer6">Fashion Forward Store</option>
+                                                    <option value="retailer7">Electronics World</option>
+                                                    <option value="retailer8">Modern Living Store</option>
+                                                </select>
+                                            </div>
+                                            <!-- Name -->
+                                            <div>
+                                                <label
+                                                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                                    Name
+                                                </label>
+                                                <input type="text" id="name" name="name"
+                                                    placeholder="Enter full name"
+                                                    class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                            <!-- Email -->
+                                            <div>
+                                                <label
+                                                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                                    Email
+                                                </label>
+                                                <input type="email" id="email" name="email"
+                                                    placeholder="Enter email address"
+                                                    class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                                            </div>
+                                            <!-- Password -->
+                                            <div>
+                                                <label
+                                                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                                    Password
+                                                </label>
+                                                <input type="password" id="password" name="password"
+                                                    placeholder="Enter password"
+                                                    class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                                            </div>
+                                        </div>
+
+                                        <!-- Address -->
+                                        <div>
+                                            <label
+                                                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                                Address
+                                            </label>
+                                            <textarea id="address" name="address" rows="3"
+                                                placeholder="Enter complete address"
+                                                class="dark:bg-dark-900 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-3 pt-5">
+                                        <button type="submit"
+                                            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
+                                           
+                                            Create Retailer User
+                                        </button>
+                                        <a href="retailer-user-list.html"
+                                            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900">
+                                           
+                                            Cancel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ====== Form Elements Section End -->
+                </div>
+            </main>
+            <!-- ===== Main Content End ===== -->
+        </div>
+        <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <script src="js/index.js"></script>
+    <!-- jQuery (required for Select2) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2 for retailer name dropdown
+            $('#retailer_name').select2({
+                placeholder: 'Search and select retailer...',
+                allowClear: true,
+                width: '100%'
+            });
+        });
+    </script>
+</body>
+
+</html>

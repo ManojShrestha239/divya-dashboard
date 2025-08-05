@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+        Product List
+    </title>
+</head>
+
+<body
+    x-data="{ page: 'productlist', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)));"
+    :class="{'dark bg-gray-900': darkMode === true}">
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- ===== Sidebar Start ===== -->
+        <include src="./partials/sidebar.html"></include>
+        <!-- ===== Sidebar End ===== -->
+
+        <!-- ===== Content Area Start ===== -->
+        <div class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto">
+            <!-- Small Device Overlay Start -->
+            <include src="./partials/overlay.html" />
+            <!-- Small Device Overlay End -->
+
+            <!-- ===== Header Start ===== -->
+            <include src="./partials/header.html" />
+            <!-- ===== Header End ===== -->
+
+            <!-- ===== Main Content Start ===== -->
+            <main>
+                <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+                    <!-- Breadcrumb Start -->
+                    <div x-data="{ pageName: `Product List` }">
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName">
+                                Product List</h2>
+
+                            <div class="flex items-center gap-3">
+                                <a href="product-create.html"
+                                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    Add Product
+                                </a>
+                                <nav>
+                                    <ol class="flex items-center gap-1.5">
+                                        <li>
+                                            <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                                                href="index.html">
+                                                Home
+                                                <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
+                                                        stroke-width="1.2" stroke-linecap="round"
+                                                        stroke-linejoin="round">
+                                                    </path>
+                                                </svg>
+                                            </a>
+                                        </li>
+                                        <li class="text-sm text-gray-800 dark:text-white/90" x-text="pageName">Product List</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Breadcrumb End -->
+
+                    <!-- ====== Product Table Section Start -->
+                    <div class="mt-8" x-data="{
+                        searchQuery: '',
+                        showImageModal: false,
+                        selectedImage: '',
+                        selectedImageName: '',
+                        showProductModal: false,
+                        selectedProduct: null,
+                        products: [
+                            { 
+                                id: 1, 
+                                name: 'iPhone 15 Pro', 
+                                description: 'Latest iPhone with advanced features',
+                                category: 'Electronics',
+                                sizes: ['128GB', '256GB', '512GB'],
+                                price: 999,
+                                status: 'Enable',
+                                image: 'product-01.jpg',
+                                sku: 'IP15P-001'
+                            },
+                            { 
+                                id: 2, 
+                                name: 'Samsung 4K TV', 
+                                description: 'Ultra HD Smart TV with excellent picture quality',
+                                category: 'Electronics',
+                                sizes: ['55 inch', '65 inch'],
+                                price: 1299,
+                                status: 'Enable',
+                                image: 'product-02.jpg',
+                                sku: 'SAM4K-002'
+                            },
+                            { 
+                                id: 3, 
+                                name: 'Nike Air Max', 
+                                description: 'Comfortable running shoes with air cushioning',
+                                category: 'Sports & Fitness',
+                                sizes: ['8', '9', '10', '11'],
+                                price: 150,
+                                status: 'Enable',
+                                image: 'product-03.jpg',
+                                sku: 'NIKAM-003'
+                            },
+                            { 
+                                id: 4, 
+                                name: 'Programming Guide', 
+                                description: 'Complete guide to modern programming languages',
+                                category: 'Books',
+                                sizes: ['Paperback', 'Hardcover'],
+                                price: 45,
+                                status: 'Disable',
+                                image: 'product-04.jpg',
+                                sku: 'PROGD-004'
+                            },
+                            { 
+                                id: 5, 
+                                name: 'Gaming Chair', 
+                                description: 'Ergonomic gaming chair with RGB lighting',
+                                category: 'Furniture',
+                                sizes: ['Standard'],
+                                price: 299,
+                                status: 'Enable',
+                                image: 'product-05.jpg',
+                                sku: 'GAMCH-005'
+                            }
+                        ],
+                        get filteredProducts() {
+                            if (!this.searchQuery) return this.products;
+                            return this.products.filter(product => 
+                                product.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                                product.category.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                                product.description.toLowerCase().includes(this.searchQuery.toLowerCase())
+                            );
+                        },
+                        toggleStatus(productId) {
+                            const product = this.products.find(p => p.id === productId);
+                            if (product) {
+                                product.status = product.status === 'Enable' ? 'Disable' : 'Enable';
+                            }
+                        },
+                        viewImage(imageName, productName) {
+                            this.selectedImage = `./images/product/${imageName}`;
+                            this.selectedImageName = productName;
+                            this.showImageModal = true;
+                        },
+                        closeImageModal() {
+                            this.showImageModal = false;
+                            this.selectedImage = '';
+                            this.selectedImageName = '';
+                        },
+                        viewProduct(product) {
+                            this.selectedProduct = product;
+                            this.showProductModal = true;
+                        },
+                        closeProductModal() {
+                            this.showProductModal = false;
+                            this.selectedProduct = null;
+                        },
+                        deleteProduct(id) {
+                            if (confirm('Are you sure you want to delete this product?')) {
+                                this.products = this.products.filter(product => product.id !== id);
+                            }
+                        }
+                    }">
+                        <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Product Management</h3>
+                                    <!-- Search Filter -->
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search products..." 
+                                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                                            x-model="searchQuery"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                        <thead class="bg-gray-50 dark:bg-gray-700">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">S.N</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Product Name</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Category</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                            <template x-for="(product, index) in filteredProducts" :key="product.id">
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white" x-text="index + 1"></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <div class="flex items-center">
+                                                            <div class="flex-shrink-0 h-10 w-10">
+                                                                <img 
+                                                                    :src="'./images/product/' + product.image" 
+                                                                    :alt="product.name"
+                                                                    @click="viewImage(product.image, product.name)"
+                                                                    class="h-10 w-10 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity"
+                                                                    @error="$event.target.style.display='none'; $event.target.nextElementSibling.style.display='flex'"
+                                                                />
+                                                                <div class="h-10 w-10 rounded-lg bg-gray-200 dark:bg-gray-600 flex items-center justify-center" style="display: none;">
+                                                                    <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                                    </svg>
+                                                                </div>
+                                                            </div>
+                                                            <div class="ml-4">
+                                                                <div class="text-sm font-medium text-gray-900 dark:text-white" x-text="product.name"></div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                                        <span class="px-2 py-1 text-xs bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100 rounded-full" x-text="product.category"></span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span 
+                                                            :class="product.status === 'Enable' ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100' : 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100'"
+                                                            class="px-2 py-1 text-xs font-semibold rounded-full"
+                                                            x-text="product.status"
+                                                        ></span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                        <div class="flex items-center gap-2">
+                                                            <a :href="'variant-list.html?product=' + product.id" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-800 dark:text-purple-200 dark:hover:bg-purple-700 rounded-md transition-colors" title="View Product Variants">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                                </svg>
+                                                                View
+                                                            </a>
+                                                            <a :href="'product-edit.html?id=' + product.id" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-800 dark:text-blue-200 dark:hover:bg-blue-700 rounded-md transition-colors" title="Edit Product">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                                </svg>
+                                                                Edit
+                                                            </a>
+                                                            <button @click="toggleStatus(product.id)" :class="product.status === 'Enable' ? 'inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-800 dark:text-green-200 dark:hover:bg-green-700 rounded-md transition-colors' : 'inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-800 dark:text-red-200 dark:hover:bg-red-700 rounded-md transition-colors'" :title="product.status === 'Enable' ? 'Click to Disable' : 'Click to Enable'">
+                                                                <svg x-show="product.status === 'Enable'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                                </svg>
+                                                                <svg x-show="product.status === 'Disable'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                                </svg>
+                                                                <span x-text="product.status === 'Enable' ? 'Disable' : 'Enable'"></span>
+                                                            </button>
+                                                            
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            
+                                            <!-- No results message -->
+                                            <tr x-show="filteredProducts.length === 0">
+                                                <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                                                    <div class="flex flex-col items-center">
+                                                        <svg class="w-8 h-8 mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                                        </svg>
+                                                        <p>No products found matching "<span x-text="searchQuery"></span>"</p>
+                                                        <p class="text-xs mt-1">Try a different search term or clear the filter.</p>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ====== Product Table Section End -->
+
+                    <!-- ====== Image Modal Start ===== -->
+                    <div x-show="showImageModal" 
+                         x-transition:enter="transition ease-out duration-300"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         x-transition:leave="transition ease-in duration-200"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         class="fixed inset-0 z-50 overflow-y-auto" 
+                         @click="closeImageModal()"
+                         style="display: none;">
+                        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+                            
+                            <!-- Modal panel -->
+                            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full"
+                                 @click.stop>
+                                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h3 class="text-lg font-medium text-gray-900 dark:text-white" x-text="selectedImageName">
+                                            Product Image
+                                        </h3>
+                                        <button @click="closeImageModal()" 
+                                                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="w-full flex justify-center">
+                                        <img :src="selectedImage" 
+                                             :alt="selectedImageName"
+                                             class="max-w-full max-h-96 object-contain rounded-lg shadow-lg"/>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                    <button @click="closeImageModal()" 
+                                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ====== Image Modal End ===== -->
+
+                    <!-- ====== Product Details Modal Start ===== -->
+                    <div x-show="showProductModal" 
+                         x-cloak
+                         x-transition:enter="transition ease-out duration-300"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         x-transition:leave="transition ease-in duration-200"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         class="fixed inset-0 z-50 overflow-y-auto" 
+                         @click="closeProductModal()">
+                        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+                            
+                            <!-- Modal panel -->
+                            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full"
+                                 @click.stop>
+                                <div class="bg-white dark:bg-gray-800 px-6 pt-6 pb-4">
+                                    <div class="flex items-center justify-between mb-6">
+                                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                            Product Details
+                                        </h3>
+                                        <button @click="closeProductModal()" 
+                                                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    
+                                    <template x-if="selectedProduct">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <!-- Product Image -->
+                                            <div class="flex justify-center">
+                                                <img :src="'./images/product/' + selectedProduct.image" 
+                                                     :alt="selectedProduct.name"
+                                                     class="w-64 h-64 object-cover rounded-lg shadow-lg"
+                                                     @error="$event.target.style.display='none'; $event.target.nextElementSibling.style.display='flex'"
+                                                />
+                                                <div class="w-64 h-64 rounded-lg bg-gray-200 dark:bg-gray-600 flex items-center justify-center" style="display: none;">
+                                                    <svg class="h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Product Details -->
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Name</label>
+                                                    <p class="text-lg font-semibold text-gray-900 dark:text-white" x-text="selectedProduct.name"></p>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">SKU</label>
+                                                    <p class="text-sm font-mono bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-gray-900 dark:text-white" x-text="selectedProduct.sku"></p>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+                                                    <span class="px-3 py-1 text-sm bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100 rounded-full" x-text="selectedProduct.category"></span>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price</label>
+                                                    <p class="text-xl font-bold text-green-600 dark:text-green-400">
+                                                        $<span x-text="selectedProduct.price"></span>
+                                                    </p>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+                                                    <span :class="selectedProduct.status === 'Enable' ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100' : 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100'"
+                                                          class="px-3 py-1 text-sm font-semibold rounded-full" 
+                                                          x-text="selectedProduct.status">
+                                                    </span>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Available Variants</label>
+                                                    <div class="flex flex-wrap gap-2">
+                                                        <template x-for="size in selectedProduct.sizes" :key="size">
+                                                            <span class="px-3 py-1 text-sm bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200 rounded-full" x-text="size"></span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                                                    <p class="text-sm text-gray-600 dark:text-gray-400" x-text="selectedProduct.description"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-700 px-6 py-4 sm:flex sm:flex-row-reverse">
+                                    <button @click="closeProductModal()" 
+                                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ====== Product Details Modal End ===== -->
+                </div>
+            </main>
+            <!-- ===== Main Content End ===== -->
+        </div>
+        <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <script src="js/index.js"></script>
+</body>
+
+</html>

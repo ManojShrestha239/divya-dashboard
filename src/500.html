@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+      500 Internal Server Error | Divya Retailer
+    </title>
+  </head>
+  <body
+    x-data="{ page: 'page500', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div
+      class="relative z-1 flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800"
+    >
+      <!-- ===== Common Grid Shape Start ===== -->
+      <include src="./partials/common-grid-shape.html"></include>
+      <!-- ===== Common Grid Shape End ===== -->
+
+      <!-- Centered Content -->
+      <div class="mx-auto w-full max-w-lg text-center">
+        <!-- Error Code Display -->
+        <div class="mb-8 relative">
+          <div class="text-8xl font-black text-red-100 dark:text-red-900/30 leading-none">500</div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-20 h-20 bg-red-500 rounded-full flex items-center justify-center">
+              <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Title -->
+        <h1 class="mb-4 text-3xl font-bold text-gray-800 dark:text-white">
+          Internal Server Error
+        </h1>
+
+        <!-- Error Description -->
+        <p class="mb-8 text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+          Something went wrong on our server. Our technical team has been notified and is working to resolve the issue.
+        </p>
+
+        <!-- Action Button -->
+        <div class="space-y-4">
+          <a
+            href="index.html"
+            class="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-8 py-4 text-base font-semibold text-white hover:bg-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            Return to Homepage
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Page Wrapper End ===== -->
+  </body>
+</html>
